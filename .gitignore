@@ -1,0 +1,12 @@
+dist/
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Cache de Astro
+.astro/
+
+# Salida de herramientas locales
+graphify-out/
