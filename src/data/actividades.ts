@@ -40,7 +40,7 @@ export const fases: FaseProyecto[] = [
       },
       {
         src: '/images/activities/actividad3.jpg',
-        descripcion: 'Jornada de promoción del automuestreo junto a la Fundación GRACE.',
+        descripcion: 'Jornada de promoción del automuestreo.',
       },
       {
         src: '/images/activities/actividad4.jpg',
@@ -57,7 +57,8 @@ export const fases: FaseProyecto[] = [
     fotos: [
       {
         src: '/images/activities/fase2/app-sisa-consulta.jpg',
-        descripcion: 'Una participante revisa la app SISA durante su cita.',
+        descripcion: 'Campaña de automuestreo.',
+        alt: 'Una participante revisa la app SISA durante su cita.',
       },
       {
         src: '/images/activities/fase2/convocatoria-campus.jpg',
@@ -65,15 +66,18 @@ export const fases: FaseProyecto[] = [
       },
       {
         src: '/images/activities/fase2/atencion-participante.jpg',
-        descripcion: 'Atención individual a una participante en el consultorio del proyecto.',
+        descripcion: 'Campaña de automuestreo.',
+        alt: 'Atención individual a una participante en el consultorio del proyecto.',
       },
       {
         src: '/images/activities/fase2/asesoria-consultorio.jpg',
-        descripcion: 'Asesoría personalizada sobre el automuestreo.',
+        descripcion: 'Campaña de automuestreo.',
+        alt: 'Asesoría personalizada sobre el automuestreo.',
       },
       {
         src: '/images/activities/fase2/acompanamiento-participante.jpg',
-        descripcion: 'Acompañamiento a una participante durante la evaluación.',
+        descripcion: 'Campaña de automuestreo.',
+        alt: 'Acompañamiento a una participante durante la evaluación.',
       },
     ],
   },
