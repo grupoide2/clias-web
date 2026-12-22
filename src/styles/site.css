@@ -46,6 +46,16 @@ body {
 
 .navbar.border-bottom { border-color:#e6eef8 !important; }
 
+/* Menú en escritorio: los textos largos en 2 líneas, el resto en una, para que quepan los 6 ítems. */
+@media (min-width: 1200px) {
+  .navbar { --bs-navbar-nav-link-padding-x: .35rem; }
+  .navbar .nav-link { white-space: nowrap; font-size: 1.25rem; line-height: 1.15; }
+  .navbar .nav-link.nav-2l { white-space: normal; width: min-content; min-width: 6.2em; text-align: center; }
+}
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  .navbar .container-xl { max-width: none; }
+}
+
 /*======== Sección del Hero ========*/
 .hero-qs {
   position: relative;

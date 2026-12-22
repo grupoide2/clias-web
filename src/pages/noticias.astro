@@ -1,0 +1,183 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/pages/noticias.css';
+import { categorias, noticias } from '../data/noticias';
+
+const ordenadas = [...noticias].sort((a, b) => b.fecha.localeCompare(a.fecha));
+const conteo = (c: string) => ordenadas.filter((n) => n.categoria === c).length;
+---
+<BaseLayout title="CLIAS | Noticias y novedades" active="noticias">
+
+<main class="container my-0">
+
+    <section class="hero-qs d-flex flex-column justify-content-center align-items-center text-center mb-5">
+        <div class="container">
+            <h1 class="fw-bold mb-3 text-white">NOTICIAS Y NOVEDADES</h1>
+            <p class="lead text-light">Conoce los avances, actividades y contribuciones del proyecto</p>
+        </div>
+    </section>
+
+    <section class="noticias mb-5" aria-label="Noticias del proyecto">
+        <div class="noticias-filtros" role="group" aria-label="Filtrar por categoría">
+            <button type="button" class="filtro active" data-categoria="" aria-pressed="true">
+                Todas <span class="filtro-conteo">{ordenadas.length}</span>
+            </button>
+            {categorias.filter((c) => conteo(c) > 0).map((c) => (
+                <button type="button" class="filtro" data-categoria={c} aria-pressed="false">
+                    {c} <span class="filtro-conteo">{conteo(c)}</span>
+                </button>
+            ))}
+        </div>
+
+        <p class="visually-hidden" aria-live="polite" id="noticiasEstado"></p>
+
+        <div class="noticias-grid">
+            {ordenadas.map((n) => {
+                const portada = n.imagenes[0];
+                const extra = n.imagenes.length - 1;
+                return (
+                    <article class="noticia" data-categoria={n.categoria} id={n.id}>
+                        <div class:list={['noticia-media', { completa: portada.completa }]}>
+                            <img src={portada.src} alt={portada.alt} loading="lazy" decoding="async" />
+                            {extra > 0 && <span class="noticia-fotos">+{extra} {extra === 1 ? 'foto' : 'fotos'}</span>}
+                        </div>
+                        <div class="noticia-cuerpo">
+                            <span class="noticia-categoria">{n.categoria}</span>
+                            <time datetime={n.fecha}>{n.fechaTexto}</time>
+                            <h2 class="noticia-titulo">{n.titulo}</h2>
+                            <p class="noticia-resumen">{n.resumen}</p>
+                            <button
+                                type="button"
+                                class="noticia-leer stretched-link"
+                                data-bs-toggle="modal"
+                                data-bs-target="#noticiaModal"
+                                data-noticia={n.id}
+                            >
+                                Leer más <span aria-hidden="true">→</span>
+                                <span class="visually-hidden">: {n.titulo}</span>
+                            </button>
+                        </div>
+                    </article>
+                );
+            })}
+        </div>
+    </section>
+
+    <div class="modal fade" id="noticiaModal" tabindex="-1" aria-labelledby="noticiaModalTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content noticia-modal">
+                <div class="modal-header">
+                    <div>
+                        <span class="noticia-categoria" data-campo="categoria"></span>
+                        <time class="d-block" data-campo="fecha"></time>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <h2 class="noticia-modal-titulo" id="noticiaModalTitulo" data-campo="titulo"></h2>
+                    <figure class="noticia-galeria">
+                        <div class="galeria-principal">
+                            <img data-campo="imagen" src="" alt="" />
+                        </div>
+                        <div class="galeria-miniaturas" data-campo="miniaturas" aria-label="Fotos de la noticia"></div>
+                    </figure>
+                    <div class="noticia-texto" data-campo="cuerpo"></div>
+                    <div class="noticia-enlaces" data-campo="enlaces"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="application/json" id="noticiasDatos" set:html={JSON.stringify(ordenadas)} />
+</main>
+
+<script>
+    import type { Noticia } from '../data/noticias';
+
+    const datos: Noticia[] = JSON.parse(document.getElementById('noticiasDatos')?.textContent ?? '[]');
+    const porId = new Map(datos.map((n) => [n.id, n]));
+
+    // ---- Filtro por categoría ----
+    const filtros = document.querySelectorAll<HTMLButtonElement>('.filtro');
+    const tarjetas = document.querySelectorAll<HTMLElement>('.noticia');
+    const estado = document.getElementById('noticiasEstado');
+
+    filtros.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const cat = btn.dataset.categoria ?? '';
+            filtros.forEach((f) => {
+                const sel = f === btn;
+                f.classList.toggle('active', sel);
+                f.setAttribute('aria-pressed', String(sel));
+            });
+            let visibles = 0;
+            tarjetas.forEach((t) => {
+                const mostrar = !cat || t.dataset.categoria === cat;
+                t.hidden = !mostrar;
+                if (mostrar) visibles++;
+            });
+            if (estado) estado.textContent = `${visibles} ${visibles === 1 ? 'noticia' : 'noticias'}${cat ? ` en ${cat}` : ''}`;
+        });
+    });
+
+    // ---- Ventana «Leer más» ----
+    const modal = document.getElementById('noticiaModal');
+    const campo = <T extends HTMLElement>(n: string) => modal?.querySelector<T>(`[data-campo="${n}"]`) ?? null;
+
+    function mostrarImagen(n: Noticia, i: number) {
+        const im = n.imagenes[i];
+        const img = campo<HTMLImageElement>('imagen');
+        if (!im || !img) return;
+        img.src = im.src;
+        img.alt = im.alt;
+        img.parentElement?.classList.toggle('completa', !!im.completa);
+        campo('miniaturas')?.querySelectorAll('button').forEach((b, j) => {
+            b.classList.toggle('active', j === i);
+            b.setAttribute('aria-current', j === i ? 'true' : 'false');
+        });
+    }
+
+    modal?.addEventListener('show.bs.modal', (e: any) => {
+        const id = (e.relatedTarget as HTMLElement | undefined)?.dataset.noticia;
+        const n = id ? porId.get(id) : undefined;
+        if (!n) return;
+
+        campo('categoria')!.textContent = n.categoria;
+        const fecha = campo('fecha')!;
+        fecha.textContent = n.fechaTexto;
+        fecha.setAttribute('datetime', n.fecha);
+        campo('titulo')!.textContent = n.titulo;
+
+        const cuerpo = campo('cuerpo')!;
+        cuerpo.replaceChildren(...n.cuerpo.map((t) => Object.assign(document.createElement('p'), { textContent: t })));
+
+        const minis = campo('miniaturas')!;
+        minis.replaceChildren();
+        minis.hidden = n.imagenes.length < 2;
+        n.imagenes.forEach((im, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.setAttribute('aria-label', `Ver foto ${i + 1} de ${n.imagenes.length}`);
+            b.append(Object.assign(document.createElement('img'), { src: im.src, alt: '', loading: 'lazy' }));
+            b.addEventListener('click', () => mostrarImagen(n, i));
+            minis.append(b);
+        });
+        mostrarImagen(n, 0);
+
+        const enlaces = campo('enlaces')!;
+        enlaces.replaceChildren(
+            ...(n.enlaces ?? []).map((l) =>
+                Object.assign(document.createElement('a'), {
+                    href: l.url,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    className: 'btn btn-noticia',
+                    textContent: `${l.texto} ↗`,
+                }),
+            ),
+        );
+        enlaces.hidden = !n.enlaces?.length;
+    });
+</script>
+
+</BaseLayout>

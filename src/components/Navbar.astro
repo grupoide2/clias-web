@@ -1,6 +1,6 @@
 ---
 interface Props {
-  active: 'home' | 'qs' | 'proyecto' | 'privacidad' | 'contactos' | 'none';
+  active: 'home' | 'qs' | 'proyecto' | 'noticias' | 'privacidad' | 'contactos' | 'none';
 }
 const { active } = Astro.props;
 ---
@@ -28,7 +28,7 @@ const { active } = Astro.props;
                     <a class:list={['nav-link', { active: active === 'home' }]} href="/">Inicio</a>
                 </li>
                 <li class="nav-item">
-                    <a class:list={['nav-link', { active: active === 'qs' }]} href="/quienes-somos">¿Quiénes somos?</a>
+                    <a class:list={['nav-link', 'nav-2l', { active: active === 'qs' }]} href="/quienes-somos">¿Quiénes somos?</a>
                 </li>
                 <li class="nav-item dropdown d-flex align-items-center">
                     <a class:list={['nav-link', { active: active === 'proyecto' }]} href="/proyecto">Proyectos</a>
@@ -39,7 +39,10 @@ const { active } = Astro.props;
                     </ul>
                 </li>
                 <li class="nav-item">
-                    <a class:list={['nav-link', { active: active === 'privacidad' }]} href="/politica-privacidad">Política de Privacidad</a>
+                    <a class:list={['nav-link', { active: active === 'noticias' }]} href="/noticias">Noticias</a>
+                </li>
+                <li class="nav-item">
+                    <a class:list={['nav-link', 'nav-2l', { active: active === 'privacidad' }]} href="/politica-privacidad">Política de Privacidad</a>
                 </li>
                 <li class="nav-item">
                     <a class:list={['nav-link', { active: active === 'contactos' }]} href="/contactos">Contáctanos</a>
