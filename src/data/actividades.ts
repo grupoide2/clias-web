@@ -62,7 +62,7 @@ export const fases: FaseProyecto[] = [
       },
       {
         src: '/images/activities/fase2/convocatoria-campus.jpg',
-        descripcion: 'Convocatoria a docentes, trabajadoras y empleadas en las pantallas de los campus.',
+        descripcion: 'Convocatoria a docentes, trabajadoras y empleadas en la pantalla de la biblioteca del Campus Central.',
       },
       {
         src: '/images/activities/fase2/atencion-participante.jpg',
