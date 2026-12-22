@@ -1,0 +1,164 @@
+---
+import { fases } from '../data/actividades';
+
+const activa = fases.find((f) => f.porDefecto)?.id ?? fases[fases.length - 1].id;
+---
+<section class="container py-5 actividades" aria-labelledby="actividades-titulo">
+    <h2 id="actividades-titulo" class="text-center mb-4 text-danger fw-bold">Actividades del Proyecto</h2>
+
+    <div class="fase-tabs" role="tablist" aria-label="Fases del proyecto">
+        {fases.map((fase) => {
+            const sel = fase.id === activa;
+            return (
+                <button
+                    type="button"
+                    class:list={['fase-tab', { active: sel }]}
+                    id={`tab-${fase.id}`}
+                    role="tab"
+                    data-bs-toggle="tab"
+                    data-bs-target={`#panel-${fase.id}`}
+                    aria-controls={`panel-${fase.id}`}
+                    aria-selected={sel ? 'true' : 'false'}
+                    tabindex={sel ? undefined : '-1'}
+                >
+                    <span class="fase-tab-etiqueta">{fase.etiqueta}</span>
+                    <span class="fase-tab-lugar">{fase.lugar}</span>
+                </button>
+            );
+        })}
+    </div>
+
+    <div class="tab-content">
+        {fases.map((fase) => {
+            const sel = fase.id === activa;
+            const carruselId = `carrusel-${fase.id}`;
+            return (
+                <div
+                    class:list={['tab-pane', 'fade', { 'show active': sel }]}
+                    id={`panel-${fase.id}`}
+                    role="tabpanel"
+                    aria-labelledby={`tab-${fase.id}`}
+                    tabindex="0"
+                >
+                    <h3 class="fase-titulo">{fase.titulo}</h3>
+
+                    <div
+                        id={carruselId}
+                        class="carousel slide fase-carrusel"
+                        data-bs-ride={sel ? 'carousel' : 'false'}
+                        data-bs-wrap="true"
+                        data-bs-interval="6000"
+                    >
+                        <div class="carousel-inner">
+                            {fase.fotos.map((foto, i) => (
+                                <div class:list={['carousel-item', { active: i === 0 }]} data-descripcion={foto.descripcion}>
+                                    <button
+                                        type="button"
+                                        class="foto-marco"
+                                        style={`--foto: url('${foto.src}')`}
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#actividadLightbox"
+                                        data-src={foto.src}
+                                        data-descripcion={foto.descripcion}
+                                        aria-label={`Ampliar foto: ${foto.descripcion}`}
+                                    >
+                                        <img
+                                            src={foto.src}
+                                            alt={foto.alt ?? foto.descripcion}
+                                            loading={sel && i === 0 ? 'eager' : 'lazy'}
+                                            decoding="async"
+                                        />
+                                        <span class="foto-ampliar" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4 4h6v2H7.4l3.3 3.3-1.4 1.4L6 7.4V10H4V4zm16 0v6h-2V7.4l-3.3 3.3-1.4-1.4L16.6 6H14V4h6zM4 20v-6h2v2.6l3.3-3.3 1.4 1.4L7.4 18H10v2H4zm16 0h-6v-2h2.6l-3.3-3.3 1.4-1.4 3.3 3.3V14h2v6z"/></svg>
+                                        </span>
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div class="fase-controles">
+                            <button class="fase-flecha" type="button" data-bs-target={`#${carruselId}`} data-bs-slide="prev">
+                                <span aria-hidden="true">‹</span>
+                                <span class="visually-hidden">Foto anterior</span>
+                            </button>
+                            <div class="carousel-indicators fase-puntos">
+                                {fase.fotos.map((_, i) => (
+                                    <button
+                                        type="button"
+                                        data-bs-target={`#${carruselId}`}
+                                        data-bs-slide-to={i}
+                                        class:list={[{ active: i === 0 }]}
+                                        aria-current={i === 0 ? 'true' : undefined}
+                                        aria-label={`Foto ${i + 1} de ${fase.fotos.length}`}
+                                    />
+                                ))}
+                            </div>
+                            <button class="fase-flecha" type="button" data-bs-target={`#${carruselId}`} data-bs-slide="next">
+                                <span aria-hidden="true">›</span>
+                                <span class="visually-hidden">Foto siguiente</span>
+                            </button>
+                        </div>
+
+                        <p class="fase-descripcion" aria-live="polite">{fase.fotos[0]?.descripcion}</p>
+                    </div>
+                </div>
+            );
+        })}
+    </div>
+
+    <div class="modal fade" id="actividadLightbox" tabindex="-1" aria-label="Foto ampliada" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content lightbox-contenido">
+                <button type="button" class="btn-close btn-close-white lightbox-cerrar" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                <img class="lightbox-img" src="" alt="" />
+                <p class="lightbox-descripcion"></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Bootstrap se carga como script clásico al final del <body>; este módulo corre después.
+    const bs = (window as any).bootstrap;
+
+    // Descripción debajo de la foto: sigue al slide visible.
+    document.querySelectorAll<HTMLElement>('.fase-carrusel').forEach((carrusel) => {
+        const desc = carrusel.querySelector<HTMLElement>('.fase-descripcion');
+        carrusel.addEventListener('slide.bs.carousel', (e: any) => {
+            if (desc) desc.textContent = e.relatedTarget?.dataset.descripcion ?? '';
+        });
+    });
+
+    // Solo avanza solo el carrusel de la fase visible.
+    document.querySelectorAll<HTMLElement>('.fase-tab').forEach((tab) => {
+        tab.addEventListener('shown.bs.tab', (e: any) => {
+            const mostrar = document.querySelector(`${e.target.dataset.bsTarget} .fase-carrusel`);
+            const ocultar = e.relatedTarget
+                ? document.querySelector(`${e.relatedTarget.dataset.bsTarget} .fase-carrusel`)
+                : null;
+            if (!bs) return;
+            if (ocultar) bs.Carousel.getOrCreateInstance(ocultar).pause();
+            if (mostrar) bs.Carousel.getOrCreateInstance(mostrar).cycle();
+        });
+    });
+
+    // Vista ampliada.
+    const lightbox = document.getElementById('actividadLightbox');
+    lightbox?.addEventListener('show.bs.modal', (e: any) => {
+        const origen = e.relatedTarget as HTMLElement | undefined;
+        if (!origen) return;
+        const img = lightbox.querySelector<HTMLImageElement>('.lightbox-img');
+        const desc = lightbox.querySelector<HTMLElement>('.lightbox-descripcion');
+        if (img) {
+            img.src = origen.dataset.src ?? '';
+            img.alt = origen.dataset.descripcion ?? '';
+        }
+        if (desc) desc.textContent = origen.dataset.descripcion ?? '';
+        const carrusel = origen.closest('.fase-carrusel');
+        if (carrusel && bs) bs.Carousel.getOrCreateInstance(carrusel).pause();
+    });
+    lightbox?.addEventListener('hidden.bs.modal', () => {
+        const visible = document.querySelector('.tab-pane.active .fase-carrusel');
+        if (visible && bs) bs.Carousel.getOrCreateInstance(visible).cycle();
+    });
+</script>

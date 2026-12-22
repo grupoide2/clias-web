@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ActividadesFases from '../components/ActividadesFases.astro';
 import '../styles/pages/home.css';
 ---
 <BaseLayout title="CLIAS | SISA – Inicio" active="home">
@@ -33,40 +34,7 @@ import '../styles/pages/home.css';
         </div>
     </section>
     
-    <section class="container py-5">
-        <h2 class="text-center mb-4 text-danger fw-bold">Actividades del Proyecto</h2>
-
-        <div id="actividadesCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-wrap="true">
-            <div class="carousel-indicators">
-                <button type="button" data-bs-target="#actividadesCarousel" data-bs-slide-to="0" class="active"></button>
-                <button type="button" data-bs-target="#actividadesCarousel" data-bs-slide-to="1"></button>
-                <button type="button" data-bs-target="#actividadesCarousel" data-bs-slide-to="2"></button>
-                <button type="button" data-bs-target="#actividadesCarousel" data-bs-slide-to="3"></button>
-            </div>
-            <div class="carousel-inner">
-                <div class="carousel-item active">
-                    <img src="/images/activities/actividad1.jpg" class="d-block mx-auto carousel-img" alt="Actividad 1">
-                </div>
-                <div class="carousel-item">
-                    <img src="/images/activities/actividad2.jpg" class="d-block mx-auto carousel-img" alt="Actividad 2">
-                </div>
-                <div class="carousel-item">
-                    <img src="/images/activities/actividad3.jpg" class="d-block mx-auto carousel-img" alt="Actividad 3">
-                </div>
-                <div class="carousel-item">
-                    <img src="/images/activities/actividad4.jpg" class="d-block mx-auto carousel-img" alt="Actividad 4">
-                </div>
-            </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#actividadesCarousel" data-bs-slide="prev">
-                <span class="carousel-control-prev-icon"></span>
-                <span class="visually-hidden">Anterior</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#actividadesCarousel" data-bs-slide="next">
-                <span class="carousel-control-next-icon"></span>
-                <span class="visually-hidden">Siguiente</span>
-            </button>
-        </div>
-    </section>
+    <ActividadesFases />
 
     <section class="app-video py-5">
         <div class="container">
