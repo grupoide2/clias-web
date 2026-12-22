@@ -42,6 +42,25 @@
   border: 3px solid #f0f4ff;
 }
 
+/* Participación por fase del proyecto */
+.fase-badge {
+  display: inline-block;
+  margin-top: .6rem;
+  padding: .2rem .7rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: #002856;
+  background: #e9eef6;
+  border: 1px solid #c9d6ea;
+}
+.fase-badge.fase-1y2 {
+  color: #fff;
+  background: #002856;
+  border-color: #002856;
+}
+
 .bg-light { background-color: #f9fbff !important; }
 
 @media (max-width: 768px) {
